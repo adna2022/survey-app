@@ -1,655 +1,517 @@
 import { useState } from "react";
 import {
-  BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer,
-  PieChart, Pie, Cell, LineChart, Line, AreaChart, Area
+  AreaChart, Area, BarChart, Bar, PieChart, Pie, Cell,
+  XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer, Legend
 } from "recharts";
-import { Star, Plus, Trash2, BarChart2, ClipboardList, Home, Settings, ChevronRight, CheckCircle, Eye, Send, X, TrendingUp, Bell, Search, User, ArrowUpRight, Zap } from "lucide-react";
 
-// ─── DESIGN TOKENS ──────────────────────────────────────────────
-const T = {
-  // Backgrounds
-  pageBg: "#F0F4FF",
-  white: "#FFFFFF",
-  glass: "rgba(255,255,255,0.72)",
-  glassBorder: "rgba(255,255,255,0.9)",
-
-  // Brand Gradients
-  grad1: "linear-gradient(135deg, #667EEA 0%, #764BA2 100%)",
-  grad2: "linear-gradient(135deg, #F093FB 0%, #F5576C 100%)",
-  grad3: "linear-gradient(135deg, #4FACFE 0%, #00F2FE 100%)",
-  grad4: "linear-gradient(135deg, #43E97B 0%, #38F9D7 100%)",
-  gradSide: "linear-gradient(180deg, #1A1A2E 0%, #16213E 50%, #0F3460 100%)",
-
-  // Text
-  textDark: "#1A1A2E",
-  textMid: "#4A5568",
-  textLight: "#94A3B8",
-  textWhite: "#FFFFFF",
-
-  // Accents
-  purple: "#667EEA",
-  pink: "#F5576C",
-  blue: "#4FACFE",
-  green: "#43E97B",
-  orange: "#F6AD55",
-  indigo: "#764BA2",
-
-  // Borders & Shadows
-  border: "rgba(102,126,234,0.15)",
-  shadow: "0 4px 24px rgba(102,126,234,0.10)",
-  shadowHover: "0 8px 40px rgba(102,126,234,0.22)",
-  shadowCard: "0 2px 16px rgba(0,0,0,0.07)",
-};
-
-// ─── DATA ───────────────────────────────────────────────────────
-const INITIAL_SURVEYS = [
-  {
-    id: 1, title: "Customer Satisfaction Q2", description: "Rate your overall experience",
-    status: "active", created: "2026-05-10", responses: 124, color: T.grad1,
-    questions: [
-      { id: 1, type: "star", text: "Overall satisfaction" },
-      { id: 2, type: "choice", text: "How did you hear about us?", options: ["Social Media", "Referral", "Search", "Advertisement"] },
-      { id: 3, type: "text", text: "Any additional feedback?" },
-    ],
-  },
-  {
-    id: 2, title: "Product Feedback – Launch", description: "Help us improve our newest product",
-    status: "active", created: "2026-06-01", responses: 58, color: T.grad2,
-    questions: [
-      { id: 1, type: "star", text: "Product quality" },
-      { id: 2, type: "star", text: "Value for money" },
-      { id: 3, type: "choice", text: "Would you recommend us?", options: ["Definitely", "Probably", "Unsure", "No"] },
-    ],
-  },
-  {
-    id: 3, title: "Employee NPS Survey", description: "Internal engagement tracker",
-    status: "draft", created: "2026-06-12", responses: 0, color: T.grad3,
-    questions: [
-      { id: 1, type: "star", text: "Work-life balance" },
-      { id: 2, type: "star", text: "Team collaboration" },
-    ],
-  },
+// ─── USERS ───────────────────────────────────────────────────────
+const USERS = [
+  { username: "admin", password: "123@aaa", name: "Adna Ahmed", role: "Administrator", avatar: "👩‍💼" }
 ];
 
-const STAR_DATA = [
-  { rating: "5★", count: 48, fill: "#667EEA" },
-  { rating: "4★", count: 36, fill: "#764BA2" },
-  { rating: "3★", count: 24, fill: "#F093FB" },
-  { rating: "2★", count: 10, fill: "#F5576C" },
-  { rating: "1★", count: 6, fill: "#FEB2B2" },
-];
-
-const TREND = [
+// ─── DATA ────────────────────────────────────────────────────────
+const WEEKLY = [
   { day: "Mon", responses: 12, prev: 8 },
   { day: "Tue", responses: 19, prev: 14 },
-  { day: "Wed", responses: 8, prev: 11 },
+  { day: "Wed", responses: 8,  prev: 11 },
   { day: "Thu", responses: 27, prev: 19 },
   { day: "Fri", responses: 31, prev: 22 },
   { day: "Sat", responses: 14, prev: 16 },
   { day: "Sun", responses: 13, prev: 10 },
 ];
-
-const PIE_DATA = [
-  { name: "Social Media", value: 40, color: "#667EEA" },
-  { name: "Referral", value: 28, color: "#F093FB" },
-  { name: "Search", value: 22, color: "#4FACFE" },
-  { name: "Ad", value: 10, color: "#43E97B" },
+const RATINGS = [
+  { label: "5 ★", count: 48, fill: "#6366F1" },
+  { label: "4 ★", count: 36, fill: "#8B5CF6" },
+  { label: "3 ★", count: 24, fill: "#A78BFA" },
+  { label: "2 ★", count: 10, fill: "#F472B6" },
+  { label: "1 ★", count: 6,  fill: "#FB7185" },
+];
+const SOURCES = [
+  { name: "Social Media", value: 40, color: "#6366F1" },
+  { name: "Referral",     value: 28, color: "#F472B6" },
+  { name: "Search",       value: 22, color: "#34D399" },
+  { name: "Ad",           value: 10, color: "#FBBF24" },
+];
+const SURVEYS = [
+  { title: "Customer Satisfaction Q2", status: "live",  responses: 124, questions: 3, avg: 4.5 },
+  { title: "Product Feedback Launch",  status: "live",  responses: 58,  questions: 3, avg: 4.1 },
+  { title: "Employee NPS Survey",      status: "draft", responses: 0,   questions: 2, avg: 0   },
+  { title: "Sales Survey",             status: "draft", responses: 0,   questions: 1, avg: 0   },
+];
+const ACTIVITY = [
+  { time: "2 min ago",  action: "New response on Customer Satisfaction Q2", type: "response"  },
+  { time: "15 min ago", action: "Sales Survey was created",                  type: "create"    },
+  { time: "1 hr ago",   action: "Product Feedback reached 58 responses",     type: "milestone" },
+  { time: "3 hrs ago",  action: "New response on Product Feedback",           type: "response"  },
+  { time: "Yesterday",  action: "Employee NPS Survey drafted",                type: "create"    },
 ];
 
-// ─── STAR COMPONENT ─────────────────────────────────────────────
-function StarRating({ value, onChange, size = 26, readOnly = false }) {
-  const [hover, setHover] = useState(0);
-  return (
-    <div style={{ display: "flex", gap: 6 }}>
-      {[1, 2, 3, 4, 5].map((n) => (
-        <Star key={n} size={size}
-          fill={(hover || value) >= n ? "#F6AD55" : "none"}
-          color={(hover || value) >= n ? "#F6AD55" : "#CBD5E0"}
-          style={{ cursor: readOnly ? "default" : "pointer", transition: "all 0.15s", filter: (hover || value) >= n ? "drop-shadow(0 0 6px #F6AD5588)" : "none" }}
-          onMouseEnter={() => !readOnly && setHover(n)}
-          onMouseLeave={() => !readOnly && setHover(0)}
-          onClick={() => !readOnly && onChange?.(n)}
-        />
-      ))}
-    </div>
-  );
-}
+// ─── COLORS ──────────────────────────────────────────────────────
+const S = {
+  bg: "#0F0E2A", card: "#1E1B4B", border: "rgba(99,102,241,0.15)",
+  text: "#E0E7FF", muted: "#6B7DB3",
+};
 
-// ─── MODAL ──────────────────────────────────────────────────────
-function Modal({ title, onClose, children, wide }) {
+// ─── LOGIN PAGE ──────────────────────────────────────────────────
+function LoginPage({ onLogin }) {
+  const [username, setUsername] = useState("");
+  const [password, setPassword] = useState("");
+  const [error, setError]       = useState("");
+  const [showPass, setShowPass] = useState(false);
+  const [loading, setLoading]   = useState(false);
+
+  const handleLogin = () => {
+    if (!username || !password) { setError("Fadlan username iyo password buuxi!"); return; }
+    setLoading(true);
+    setTimeout(() => {
+      const user = USERS.find(u => u.username === username && u.password === password);
+      if (user) { setError(""); onLogin(user); }
+      else { setError("Username ama password-ka waa khalad!"); setLoading(false); }
+    }, 800);
+  };
+
+  const inputStyle = {
+    width: "100%", background: "rgba(255,255,255,0.07)",
+    border: "1.5px solid rgba(99,102,241,0.3)", borderRadius: 12,
+    color: "#E0E7FF", padding: "14px 16px", fontSize: 15,
+    outline: "none", boxSizing: "border-box", fontFamily: "inherit",
+    transition: "border-color 0.2s"
+  };
+
   return (
     <div style={{
-      position: "fixed", inset: 0, background: "rgba(26,26,46,0.55)", backdropFilter: "blur(8px)",
-      display: "flex", alignItems: "center", justifyContent: "center", zIndex: 200, padding: 20
+      minHeight: "100vh", background: S.bg,
+      display: "flex", alignItems: "center", justifyContent: "center",
+      fontFamily: "'Inter','Segoe UI',system-ui,sans-serif",
+      position: "relative", overflow: "hidden"
     }}>
+      {/* Background decorations */}
+      <div style={{ position: "absolute", width: 500, height: 500, borderRadius: "50%", background: "radial-gradient(circle, rgba(99,102,241,0.15) 0%, transparent 70%)", top: -100, right: -100 }} />
+      <div style={{ position: "absolute", width: 400, height: 400, borderRadius: "50%", background: "radial-gradient(circle, rgba(236,72,153,0.1) 0%, transparent 70%)", bottom: -100, left: -100 }} />
+
       <div style={{
-        background: T.white, borderRadius: 24, width: "100%", maxWidth: wide ? 680 : 540,
-        maxHeight: "90vh", overflowY: "auto",
-        boxShadow: "0 32px 80px rgba(102,126,234,0.25), 0 0 0 1px rgba(102,126,234,0.1)",
+        background: "rgba(30,27,75,0.9)", backdropFilter: "blur(20px)",
+        border: "1px solid rgba(99,102,241,0.2)", borderRadius: 24,
+        padding: "44px 40px", width: "100%", maxWidth: 420,
+        boxShadow: "0 32px 80px rgba(0,0,0,0.5)", position: "relative", zIndex: 1
       }}>
-        {/* Modal Header */}
-        <div style={{
-          background: T.grad1, borderRadius: "24px 24px 0 0",
-          padding: "20px 28px", display: "flex", justifyContent: "space-between", alignItems: "center"
-        }}>
-          <span style={{ color: "#fff", fontWeight: 800, fontSize: 18, letterSpacing: "-0.3px" }}>{title}</span>
-          <button onClick={onClose} style={{
-            background: "rgba(255,255,255,0.2)", border: "none", borderRadius: 10,
-            color: "#fff", cursor: "pointer", width: 34, height: 34, display: "flex", alignItems: "center", justifyContent: "center"
-          }}>
-            <X size={16} />
-          </button>
+        {/* Logo */}
+        <div style={{ textAlign: "center", marginBottom: 32 }}>
+          <div style={{
+            width: 64, height: 64, borderRadius: 18,
+            background: "linear-gradient(135deg, #6366F1, #8B5CF6)",
+            display: "flex", alignItems: "center", justifyContent: "center",
+            fontSize: 32, margin: "0 auto 16px",
+            boxShadow: "0 8px 32px rgba(99,102,241,0.4)"
+          }}>📊</div>
+          <div style={{ color: "#fff", fontSize: 26, fontWeight: 900, letterSpacing: "-0.5px" }}>SurveyPro</div>
+          <div style={{ color: S.muted, fontSize: 13, marginTop: 4 }}>Business Dashboard — Sign in</div>
         </div>
-        <div style={{ padding: 28 }}>{children}</div>
+
+        {/* Error */}
+        {error && (
+          <div style={{
+            background: "rgba(239,68,68,0.15)", border: "1px solid rgba(239,68,68,0.3)",
+            borderRadius: 10, padding: "10px 14px", marginBottom: 18,
+            color: "#FCA5A5", fontSize: 13, textAlign: "center"
+          }}>⚠️ {error}</div>
+        )}
+
+        {/* Username */}
+        <div style={{ marginBottom: 16 }}>
+          <label style={{ color: S.muted, fontSize: 12, fontWeight: 600, display: "block", marginBottom: 6 }}>USERNAME</label>
+          <div style={{ position: "relative" }}>
+            <span style={{ position: "absolute", left: 14, top: "50%", transform: "translateY(-50%)", fontSize: 16 }}>👤</span>
+            <input
+              value={username}
+              onChange={e => setUsername(e.target.value)}
+              onKeyDown={e => e.key === "Enter" && handleLogin()}
+              placeholder="admin"
+              style={{ ...inputStyle, paddingLeft: 42 }}
+            />
+          </div>
+        </div>
+
+        {/* Password */}
+        <div style={{ marginBottom: 24 }}>
+          <label style={{ color: S.muted, fontSize: 12, fontWeight: 600, display: "block", marginBottom: 6 }}>PASSWORD</label>
+          <div style={{ position: "relative" }}>
+            <span style={{ position: "absolute", left: 14, top: "50%", transform: "translateY(-50%)", fontSize: 16 }}>🔒</span>
+            <input
+              type={showPass ? "text" : "password"}
+              value={password}
+              onChange={e => setPassword(e.target.value)}
+              onKeyDown={e => e.key === "Enter" && handleLogin()}
+              placeholder="••••••••"
+              style={{ ...inputStyle, paddingLeft: 42, paddingRight: 48 }}
+            />
+            <button onClick={() => setShowPass(!showPass)} style={{
+              position: "absolute", right: 14, top: "50%", transform: "translateY(-50%)",
+              background: "none", border: "none", color: S.muted, cursor: "pointer", fontSize: 16
+            }}>{showPass ? "🙈" : "👁️"}</button>
+          </div>
+        </div>
+
+        {/* Login Button */}
+        <button onClick={handleLogin} disabled={loading} style={{
+          width: "100%", background: loading ? "rgba(99,102,241,0.5)" : "linear-gradient(135deg, #6366F1, #8B5CF6)",
+          border: "none", borderRadius: 12, color: "#fff",
+          padding: "15px 0", fontSize: 15, fontWeight: 800, cursor: loading ? "default" : "pointer",
+          boxShadow: loading ? "none" : "0 8px 24px rgba(99,102,241,0.4)",
+          transition: "all 0.2s"
+        }}>
+          {loading ? "⏳ Logging in..." : "🚀 Sign In"}
+        </button>
+
+
+
+        <div style={{ marginTop: 20, textAlign: "center", color: S.muted, fontSize: 11 }}>
+          SurveyPro Business • Adna Ahmed • 2026
+        </div>
       </div>
     </div>
   );
 }
 
-// ─── STAT CARD ──────────────────────────────────────────────────
-function StatCard({ label, value, sub, gradient, icon }) {
+// ─── REPORT MODAL ────────────────────────────────────────────────
+function ReportModal({ user, onClose }) {
+  const today = new Date().toLocaleDateString("en-GB", { day: "2-digit", month: "long", year: "numeric" });
   return (
     <div style={{
-      background: gradient, borderRadius: 20, padding: 22,
-      boxShadow: "0 8px 32px rgba(0,0,0,0.12)", position: "relative", overflow: "hidden"
+      position: "fixed", inset: 0, background: "rgba(0,0,0,0.85)",
+      backdropFilter: "blur(6px)", zIndex: 999,
+      display: "flex", alignItems: "flex-start", justifyContent: "center",
+      overflowY: "auto", padding: "24px 0"
     }}>
-      {/* Decorative circle */}
-      <div style={{
-        position: "absolute", right: -20, top: -20,
-        width: 100, height: 100, borderRadius: "50%",
-        background: "rgba(255,255,255,0.12)"
-      }} />
-      <div style={{
-        position: "absolute", right: 10, bottom: -30,
-        width: 80, height: 80, borderRadius: "50%",
-        background: "rgba(255,255,255,0.08)"
-      }} />
-      <div style={{ fontSize: 28, marginBottom: 10 }}>{icon}</div>
-      <div style={{ color: "rgba(255,255,255,0.85)", fontSize: 12, fontWeight: 600, textTransform: "uppercase", letterSpacing: "0.8px" }}>{label}</div>
-      <div style={{ color: "#fff", fontSize: 34, fontWeight: 900, lineHeight: 1.1, marginTop: 4 }}>{value}</div>
-      {sub && <div style={{ color: "rgba(255,255,255,0.7)", fontSize: 12, marginTop: 4 }}>{sub}</div>}
-    </div>
-  );
-}
-
-// ─── SURVEY CARD ────────────────────────────────────────────────
-function SurveyCard({ survey, onView, onAnalyze }) {
-  const [hov, setHov] = useState(false);
-  return (
-    <div
-      onMouseEnter={() => setHov(true)} onMouseLeave={() => setHov(false)}
-      style={{
-        background: T.white, borderRadius: 20, overflow: "hidden",
-        boxShadow: hov ? T.shadowHover : T.shadowCard,
-        transform: hov ? "translateY(-4px)" : "translateY(0)",
-        transition: "all 0.25s cubic-bezier(0.34,1.56,0.64,1)",
-        border: `1px solid ${hov ? "rgba(102,126,234,0.3)" : "rgba(0,0,0,0.05)"}`,
-      }}
-    >
-      {/* Color Banner */}
-      <div style={{ background: survey.color, height: 6 }} />
-
-      <div style={{ padding: 22 }}>
-        <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-start", marginBottom: 12 }}>
-          <div style={{ flex: 1, paddingRight: 12 }}>
-            <div style={{ color: T.textDark, fontWeight: 800, fontSize: 15, marginBottom: 4, lineHeight: 1.3 }}>{survey.title}</div>
-            <div style={{ color: T.textLight, fontSize: 13 }}>{survey.description}</div>
+      <div style={{ background: "#fff", width: "100%", maxWidth: 820, borderRadius: 16, overflow: "hidden", boxShadow: "0 32px 80px rgba(0,0,0,0.5)", fontFamily: "'Segoe UI',system-ui,sans-serif" }}>
+        {/* Control Bar */}
+        <div style={{ background: "#1E1B4B", padding: "14px 24px", display: "flex", justifyContent: "space-between", alignItems: "center" }}>
+          <span style={{ color: "#A5B4FC", fontWeight: 700, fontSize: 14 }}>📄 Survey Performance Report</span>
+          <div style={{ display: "flex", gap: 10 }}>
+            <button onClick={() => window.print()} style={{ background: "linear-gradient(135deg,#6366F1,#8B5CF6)", border: "none", borderRadius: 8, color: "#fff", padding: "8px 18px", cursor: "pointer", fontWeight: 700, fontSize: 13 }}>🖨️ Print / Save PDF</button>
+            <button onClick={onClose} style={{ background: "rgba(255,255,255,0.1)", border: "1px solid rgba(255,255,255,0.2)", borderRadius: 8, color: "#fff", padding: "8px 14px", cursor: "pointer", fontSize: 13 }}>✕ Close</button>
           </div>
-          <span style={{
-            background: survey.status === "active" ? "#ECFDF5" : "#FFFBEB",
-            color: survey.status === "active" ? "#059669" : "#D97706",
-            borderRadius: 20, padding: "4px 12px", fontSize: 11, fontWeight: 700, whiteSpace: "nowrap",
-            border: `1px solid ${survey.status === "active" ? "#A7F3D0" : "#FDE68A"}`
-          }}>
-            {survey.status === "active" ? "● Live" : "◌ Draft"}
-          </span>
         </div>
 
-        {/* Stats Row */}
-        <div style={{
-          display: "flex", gap: 0, background: "#F8FAFF", borderRadius: 12,
-          border: "1px solid rgba(102,126,234,0.08)", marginBottom: 16, overflow: "hidden"
-        }}>
-          {[
-            { label: "Responses", val: survey.responses },
-            { label: "Questions", val: survey.questions.length },
-            { label: "Created", val: survey.created.slice(5) },
-          ].map((s, i) => (
-            <div key={s.label} style={{
-              flex: 1, padding: "10px 0", textAlign: "center",
-              borderRight: i < 2 ? "1px solid rgba(102,126,234,0.08)" : "none"
-            }}>
-              <div style={{ color: T.textDark, fontWeight: 800, fontSize: 18 }}>{s.val}</div>
-              <div style={{ color: T.textLight, fontSize: 11, marginTop: 1 }}>{s.label}</div>
-            </div>
-          ))}
-        </div>
-
-        {/* Buttons */}
-        <div style={{ display: "flex", gap: 10 }}>
-          <button onClick={() => onView(survey)} style={{
-            flex: 1, background: "linear-gradient(135deg, #667EEA, #764BA2)",
-            border: "none", borderRadius: 12, color: "#fff", padding: "10px 0",
-            cursor: "pointer", fontSize: 13, fontWeight: 700,
-            display: "flex", alignItems: "center", justifyContent: "center", gap: 6,
-            boxShadow: "0 4px 16px rgba(102,126,234,0.35)"
-          }}>
-            <Eye size={14} /> Take Survey
-          </button>
-          <button onClick={() => onAnalyze(survey)} style={{
-            flex: 1, background: "#F8FAFF", border: "1px solid rgba(102,126,234,0.2)",
-            borderRadius: 12, color: T.purple, padding: "10px 0",
-            cursor: "pointer", fontSize: 13, fontWeight: 700,
-            display: "flex", alignItems: "center", justifyContent: "center", gap: 6
-          }}>
-            <BarChart2 size={14} /> Results
-          </button>
-        </div>
-      </div>
-    </div>
-  );
-}
-
-// ─── TAKE SURVEY MODAL ──────────────────────────────────────────
-function TakeSurveyModal({ survey, onClose, onSubmit }) {
-  const [answers, setAnswers] = useState({});
-  const [submitted, setSubmitted] = useState(false);
-
-  const handleSubmit = () => {
-    setSubmitted(true);
-    setTimeout(() => { onSubmit(); onClose(); }, 2000);
-  };
-
-  if (submitted) return (
-    <Modal title="Response Recorded" onClose={onClose}>
-      <div style={{ textAlign: "center", padding: "32px 0" }}>
-        <div style={{
-          width: 80, height: 80, borderRadius: "50%",
-          background: "linear-gradient(135deg, #43E97B, #38F9D7)",
-          display: "flex", alignItems: "center", justifyContent: "center",
-          margin: "0 auto 20px", boxShadow: "0 8px 32px rgba(67,233,123,0.4)"
-        }}>
-          <CheckCircle size={40} color="#fff" />
-        </div>
-        <div style={{ color: T.textDark, fontSize: 22, fontWeight: 800, marginBottom: 8 }}>Thank you!</div>
-        <div style={{ color: T.textMid, fontSize: 15 }}>Your feedback has been recorded successfully.</div>
-      </div>
-    </Modal>
-  );
-
-  const inputBase = {
-    width: "100%", background: "#F8FAFF", border: "1.5px solid rgba(102,126,234,0.15)",
-    borderRadius: 12, color: T.textDark, padding: "12px 16px", fontSize: 14,
-    outline: "none", boxSizing: "border-box", fontFamily: "inherit", transition: "border-color 0.2s"
-  };
-
-  return (
-    <Modal title={survey.title} onClose={onClose}>
-      <div style={{ color: T.textMid, fontSize: 14, marginBottom: 24, padding: "10px 14px", background: "#F8FAFF", borderRadius: 10 }}>
-        {survey.description}
-      </div>
-      <div style={{ display: "flex", flexDirection: "column", gap: 24 }}>
-        {survey.questions.map((q, i) => (
-          <div key={q.id}>
-            <div style={{ color: T.textDark, fontWeight: 700, marginBottom: 12, fontSize: 14, display: "flex", alignItems: "center", gap: 8 }}>
-              <span style={{
-                background: T.grad1, color: "#fff", borderRadius: 8,
-                width: 24, height: 24, display: "inline-flex", alignItems: "center", justifyContent: "center",
-                fontSize: 11, fontWeight: 800, flexShrink: 0
-              }}>{i + 1}</span>
-              {q.text}
-            </div>
-            {q.type === "star" && (
-              <StarRating value={answers[q.id] || 0} onChange={v => setAnswers(a => ({ ...a, [q.id]: v }))} size={30} />
-            )}
-            {q.type === "choice" && (
-              <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 8 }}>
-                {q.options.map(opt => (
-                  <label key={opt} style={{
-                    display: "flex", alignItems: "center", gap: 10, cursor: "pointer",
-                    background: answers[q.id] === opt ? "linear-gradient(135deg, #EEF2FF, #F3E8FF)" : "#F8FAFF",
-                    border: `1.5px solid ${answers[q.id] === opt ? T.purple : "rgba(102,126,234,0.15)"}`,
-                    borderRadius: 12, padding: "11px 14px", transition: "all 0.15s"
-                  }}>
-                    <div style={{
-                      width: 18, height: 18, borderRadius: "50%", border: `2px solid ${answers[q.id] === opt ? T.purple : "#CBD5E0"}`,
-                      display: "flex", alignItems: "center", justifyContent: "center", flexShrink: 0,
-                      background: answers[q.id] === opt ? T.purple : "transparent"
-                    }}>
-                      {answers[q.id] === opt && <div style={{ width: 6, height: 6, borderRadius: "50%", background: "#fff" }} />}
-                    </div>
-                    <input type="radio" name={`q${q.id}`} value={opt}
-                      checked={answers[q.id] === opt}
-                      onChange={() => setAnswers(a => ({ ...a, [q.id]: opt }))}
-                      style={{ display: "none" }} />
-                    <span style={{ color: answers[q.id] === opt ? T.purple : T.textMid, fontSize: 13, fontWeight: answers[q.id] === opt ? 700 : 400 }}>{opt}</span>
-                  </label>
-                ))}
+        <div style={{ padding: "36px 44px", color: "#1E1B4B" }}>
+          {/* Header */}
+          <div style={{ background: "linear-gradient(135deg,#6366F1,#8B5CF6)", borderRadius: 14, padding: "28px 32px", marginBottom: 30, color: "#fff" }}>
+            <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-start" }}>
+              <div>
+                <div style={{ fontSize: 11, fontWeight: 700, letterSpacing: "1.5px", opacity: 0.8, marginBottom: 6 }}>SURVEYPRO BUSINESS</div>
+                <div style={{ fontSize: 28, fontWeight: 900, letterSpacing: "-0.5px", marginBottom: 4 }}>Survey Performance Report</div>
+                <div style={{ opacity: 0.8, fontSize: 13 }}>Weekly Overview — Generated {today}</div>
               </div>
-            )}
-            {q.type === "text" && (
-              <textarea value={answers[q.id] || ""} onChange={e => setAnswers(a => ({ ...a, [q.id]: e.target.value }))}
-                placeholder="Share your thoughts..." rows={3}
-                style={{ ...inputBase, resize: "vertical" }} />
-            )}
+              <div style={{ textAlign: "right" }}>
+                <div style={{ fontSize: 22 }}>{user.avatar}</div>
+                <div style={{ fontWeight: 700, fontSize: 15, marginTop: 4 }}>{user.name}</div>
+                <div style={{ opacity: 0.7, fontSize: 12 }}>{user.role}</div>
+                <div style={{ opacity: 0.6, fontSize: 11, marginTop: 2 }}>@{user.username}</div>
+              </div>
+            </div>
           </div>
-        ))}
-      </div>
-      <button onClick={handleSubmit} style={{
-        marginTop: 28, width: "100%", background: T.grad1,
-        border: "none", borderRadius: 14, color: "#fff", padding: "15px 0",
-        fontSize: 15, fontWeight: 800, cursor: "pointer",
-        display: "flex", alignItems: "center", justifyContent: "center", gap: 8,
-        boxShadow: "0 8px 24px rgba(102,126,234,0.4)", letterSpacing: "-0.2px"
-      }}>
-        <Send size={16} /> Submit Response
-      </button>
-    </Modal>
-  );
-}
 
-// ─── RESULTS MODAL ──────────────────────────────────────────────
-function ResultsModal({ survey, onClose }) {
-  return (
-    <Modal title={`Results — ${survey.title}`} onClose={onClose} wide>
-      <div style={{ display: "flex", gap: 12, marginBottom: 24 }}>
-        {[
-          { label: "Total Responses", val: survey.responses, color: T.purple },
-          { label: "Avg Rating", val: "4.2★", color: "#F6AD55" },
-          { label: "Completion", val: "78%", color: "#43E97B" },
-        ].map(s => (
-          <div key={s.label} style={{
-            flex: 1, background: "#F8FAFF", borderRadius: 14, padding: "14px 16px",
-            border: `1.5px solid rgba(102,126,234,0.10)`, textAlign: "center"
-          }}>
-            <div style={{ color: s.color, fontSize: 24, fontWeight: 900 }}>{s.val}</div>
-            <div style={{ color: T.textLight, fontSize: 11, marginTop: 2 }}>{s.label}</div>
-          </div>
-        ))}
-      </div>
-
-      <div style={{ marginBottom: 24 }}>
-        <div style={{ color: T.textDark, fontWeight: 700, fontSize: 14, marginBottom: 14 }}>Rating Distribution</div>
-        <ResponsiveContainer width="100%" height={160}>
-          <BarChart data={STAR_DATA} barSize={36}>
-            <CartesianGrid strokeDasharray="3 3" stroke="rgba(102,126,234,0.08)" vertical={false} />
-            <XAxis dataKey="rating" tick={{ fill: T.textLight, fontSize: 12 }} axisLine={false} tickLine={false} />
-            <YAxis tick={{ fill: T.textLight, fontSize: 11 }} axisLine={false} tickLine={false} />
-            <Tooltip contentStyle={{ background: "#fff", border: "1px solid rgba(102,126,234,0.15)", borderRadius: 12, boxShadow: T.shadow }} />
-            <Bar dataKey="count" radius={[6, 6, 0, 0]}>
-              {STAR_DATA.map((d, i) => <Cell key={i} fill={d.fill} />)}
-            </Bar>
-          </BarChart>
-        </ResponsiveContainer>
-      </div>
-
-      <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 20 }}>
-        <div>
-          <div style={{ color: T.textDark, fontWeight: 700, fontSize: 14, marginBottom: 14 }}>Traffic Sources</div>
-          <div style={{ display: "flex", flexDirection: "column", alignItems: "center" }}>
-            <PieChart width={160} height={160}>
-              <Pie data={PIE_DATA} cx={75} cy={75} innerRadius={44} outerRadius={68} dataKey="value" paddingAngle={4}>
-                {PIE_DATA.map((d, i) => <Cell key={i} fill={d.color} />)}
-              </Pie>
-            </PieChart>
-            <div style={{ width: "100%", marginTop: 8 }}>
-              {PIE_DATA.map(d => (
-                <div key={d.name} style={{ display: "flex", justifyContent: "space-between", marginBottom: 6, alignItems: "center" }}>
-                  <div style={{ display: "flex", alignItems: "center", gap: 6 }}>
-                    <div style={{ width: 10, height: 10, borderRadius: 3, background: d.color }} />
-                    <span style={{ color: T.textMid, fontSize: 12 }}>{d.name}</span>
-                  </div>
-                  <span style={{ color: T.textDark, fontWeight: 700, fontSize: 12 }}>{d.value}%</span>
+          {/* KPIs */}
+          <div style={{ marginBottom: 28 }}>
+            <div style={{ fontSize: 13, fontWeight: 700, color: "#6366F1", textTransform: "uppercase", letterSpacing: "1px", marginBottom: 14 }}>Key Performance Indicators</div>
+            <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr 1fr 1fr", gap: 12 }}>
+              {[
+                { label: "Total Responses", value: "182", change: "+12%", color: "#6366F1" },
+                { label: "Active Surveys",  value: "2",   change: "of 4",  color: "#EC4899" },
+                { label: "Avg. Rating",     value: "4.2★", change: "+5%", color: "#F59E0B" },
+                { label: "Completion Rate", value: "78%",  change: "+5%",  color: "#10B981" },
+              ].map(k => (
+                <div key={k.label} style={{ border: `2px solid ${k.color}22`, borderRadius: 12, padding: "16px 18px", borderLeft: `4px solid ${k.color}` }}>
+                  <div style={{ fontSize: 11, color: "#64748B", marginBottom: 4 }}>{k.label}</div>
+                  <div style={{ fontSize: 26, fontWeight: 900, color: k.color }}>{k.value}</div>
+                  <div style={{ fontSize: 11, color: "#94A3B8", marginTop: 2 }}>{k.change} this week</div>
                 </div>
               ))}
             </div>
           </div>
-        </div>
-        <div>
-          <div style={{ color: T.textDark, fontWeight: 700, fontSize: 14, marginBottom: 14 }}>Weekly Trend</div>
-          <ResponsiveContainer width="100%" height={200}>
-            <AreaChart data={TREND}>
-              <defs>
-                <linearGradient id="areaGrad" x1="0" y1="0" x2="0" y2="1">
-                  <stop offset="0%" stopColor="#667EEA" stopOpacity={0.3} />
-                  <stop offset="100%" stopColor="#667EEA" stopOpacity={0} />
-                </linearGradient>
-              </defs>
-              <CartesianGrid strokeDasharray="3 3" stroke="rgba(102,126,234,0.08)" vertical={false} />
-              <XAxis dataKey="day" tick={{ fill: T.textLight, fontSize: 11 }} axisLine={false} tickLine={false} />
-              <YAxis tick={{ fill: T.textLight, fontSize: 10 }} axisLine={false} tickLine={false} />
-              <Tooltip contentStyle={{ background: "#fff", border: "1px solid rgba(102,126,234,0.15)", borderRadius: 12 }} />
-              <Area type="monotone" dataKey="responses" stroke={T.purple} strokeWidth={2.5} fill="url(#areaGrad)" dot={{ fill: T.purple, r: 3 }} />
-            </AreaChart>
-          </ResponsiveContainer>
-        </div>
-      </div>
-    </Modal>
-  );
-}
 
-// ─── CREATE SURVEY MODAL ────────────────────────────────────────
-function CreateSurveyModal({ onClose, onCreate }) {
-  const [title, setTitle] = useState("");
-  const [description, setDescription] = useState("");
-  const [questions, setQuestions] = useState([{ id: 1, type: "star", text: "" }]);
+          {/* Surveys Table */}
+          <div style={{ marginBottom: 28 }}>
+            <div style={{ fontSize: 13, fontWeight: 700, color: "#6366F1", textTransform: "uppercase", letterSpacing: "1px", marginBottom: 14 }}>Survey Overview</div>
+            <table style={{ width: "100%", borderCollapse: "collapse", fontSize: 13 }}>
+              <thead>
+                <tr style={{ background: "#F1F5FF" }}>
+                  {["Survey Title", "Status", "Responses", "Questions", "Avg Rating"].map(h => (
+                    <th key={h} style={{ padding: "10px 14px", textAlign: "left", color: "#475569", fontWeight: 700, fontSize: 11, textTransform: "uppercase" }}>{h}</th>
+                  ))}
+                </tr>
+              </thead>
+              <tbody>
+                {SURVEYS.map((sv, i) => (
+                  <tr key={i} style={{ borderBottom: "1px solid #F1F5FF", background: i % 2 === 0 ? "#fff" : "#FAFBFF" }}>
+                    <td style={{ padding: "12px 14px", fontWeight: 600, color: "#1E293B" }}>{sv.title}</td>
+                    <td style={{ padding: "12px 14px" }}>
+                      <span style={{ background: sv.status === "live" ? "#DCFCE7" : "#FEF9C3", color: sv.status === "live" ? "#16A34A" : "#A16207", borderRadius: 20, padding: "3px 10px", fontSize: 11, fontWeight: 700 }}>
+                        {sv.status === "live" ? "● Live" : "◌ Draft"}
+                      </span>
+                    </td>
+                    <td style={{ padding: "12px 14px", fontWeight: 700, color: "#6366F1" }}>{sv.responses}</td>
+                    <td style={{ padding: "12px 14px", color: "#64748B" }}>{sv.questions}</td>
+                    <td style={{ padding: "12px 14px", color: "#F59E0B", fontWeight: 700 }}>{sv.avg > 0 ? `${sv.avg} ★` : "—"}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
 
-  const inputBase = {
-    width: "100%", background: "#F8FAFF", border: "1.5px solid rgba(102,126,234,0.15)",
-    borderRadius: 12, color: T.textDark, padding: "12px 16px", fontSize: 14,
-    outline: "none", boxSizing: "border-box", fontFamily: "inherit", marginTop: 6
-  };
-
-  const addQ = (type) => setQuestions(q => [...q, { id: Date.now(), type, text: "", options: type === "choice" ? ["Option A", "Option B"] : undefined }]);
-  const removeQ = (id) => setQuestions(q => q.filter(x => x.id !== id));
-  const updateText = (id, text) => setQuestions(q => q.map(x => x.id === id ? { ...x, text } : x));
-
-  const handleCreate = () => {
-    if (!title.trim()) return;
-    const GRADS = [T.grad1, T.grad2, T.grad3, T.grad4];
-    onCreate({ title, description, questions, status: "draft", responses: 0, created: new Date().toISOString().split("T")[0], color: GRADS[Math.floor(Math.random() * 4)] });
-    onClose();
-  };
-
-  const typeConfig = {
-    star: { label: "★ Star Rating", bg: "#FEF9C3", color: "#D97706" },
-    choice: { label: "○ Multiple Choice", bg: "#EEF2FF", color: T.purple },
-    text: { label: "✎ Open Text", bg: "#F0FDF4", color: "#059669" },
-  };
-
-  return (
-    <Modal title="Create New Survey" onClose={onClose}>
-      <div style={{ display: "flex", flexDirection: "column", gap: 18 }}>
-        <div>
-          <label style={{ color: T.textMid, fontSize: 13, fontWeight: 600 }}>Survey Title *</label>
-          <input value={title} onChange={e => setTitle(e.target.value)} placeholder="e.g. Customer Satisfaction Q3" style={inputBase} />
-        </div>
-        <div>
-          <label style={{ color: T.textMid, fontSize: 13, fontWeight: 600 }}>Description</label>
-          <input value={description} onChange={e => setDescription(e.target.value)} placeholder="Brief description for respondents" style={inputBase} />
-        </div>
-
-        <div>
-          <label style={{ color: T.textMid, fontSize: 13, fontWeight: 600, display: "block", marginBottom: 10 }}>Questions</label>
-          <div style={{ display: "flex", flexDirection: "column", gap: 10 }}>
-            {questions.map((q, i) => (
-              <div key={q.id} style={{
-                background: "#F8FAFF", border: "1.5px solid rgba(102,126,234,0.1)",
-                borderRadius: 14, padding: 14
-              }}>
-                <div style={{ display: "flex", justifyContent: "space-between", marginBottom: 10 }}>
-                  <span style={{
-                    background: typeConfig[q.type].bg, color: typeConfig[q.type].color,
-                    borderRadius: 8, padding: "3px 10px", fontSize: 11, fontWeight: 700
-                  }}>{typeConfig[q.type].label}</span>
-                  {questions.length > 1 && (
-                    <button onClick={() => removeQ(q.id)} style={{ background: "none", border: "none", color: T.textLight, cursor: "pointer", padding: 4 }}>
-                      <Trash2 size={13} />
-                    </button>
-                  )}
+          {/* Rating Bars */}
+          <div style={{ marginBottom: 28 }}>
+            <div style={{ fontSize: 13, fontWeight: 700, color: "#6366F1", textTransform: "uppercase", letterSpacing: "1px", marginBottom: 14 }}>Rating Distribution</div>
+            <div style={{ display: "flex", flexDirection: "column", gap: 8 }}>
+              {RATINGS.map(r => (
+                <div key={r.label} style={{ display: "flex", alignItems: "center", gap: 12 }}>
+                  <span style={{ width: 30, fontWeight: 700, fontSize: 13, color: "#1E293B" }}>{r.label}</span>
+                  <div style={{ flex: 1, height: 18, background: "#F1F5FF", borderRadius: 4, overflow: "hidden" }}>
+                    <div style={{ width: `${(r.count / 48) * 100}%`, height: "100%", background: r.fill, borderRadius: 4 }} />
+                  </div>
+                  <span style={{ width: 40, textAlign: "right", fontWeight: 700, fontSize: 13, color: r.fill }}>{r.count}</span>
                 </div>
-                <input value={q.text} onChange={e => updateText(q.id, e.target.value)}
-                  placeholder={`Question ${i + 1}`}
-                  style={{ ...inputBase, marginTop: 0, background: "#fff" }} />
-              </div>
-            ))}
+              ))}
+            </div>
           </div>
 
-          <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr 1fr", gap: 8, marginTop: 10 }}>
-            {Object.entries(typeConfig).map(([type, cfg]) => (
-              <button key={type} onClick={() => addQ(type)} style={{
-                background: cfg.bg, border: `1.5px solid ${cfg.color}33`,
-                borderRadius: 10, color: cfg.color, padding: "9px 4px",
-                cursor: "pointer", fontSize: 11, fontWeight: 700
-              }}>
-                + {cfg.label}
-              </button>
-            ))}
+          {/* Weekly bars */}
+          <div style={{ marginBottom: 28 }}>
+            <div style={{ fontSize: 13, fontWeight: 700, color: "#6366F1", textTransform: "uppercase", letterSpacing: "1px", marginBottom: 14 }}>Weekly Response Volume</div>
+            <div style={{ display: "flex", gap: 6, alignItems: "flex-end", height: 80 }}>
+              {WEEKLY.map(d => (
+                <div key={d.day} style={{ flex: 1, display: "flex", flexDirection: "column", alignItems: "center", gap: 4 }}>
+                  <div style={{ fontSize: 10, color: "#6366F1", fontWeight: 700 }}>{d.responses}</div>
+                  <div style={{ width: "100%", background: "linear-gradient(180deg,#6366F1,#8B5CF6)", borderRadius: "4px 4px 0 0", height: `${(d.responses / 31) * 56}px` }} />
+                  <div style={{ fontSize: 10, color: "#94A3B8" }}>{d.day}</div>
+                </div>
+              ))}
+            </div>
           </div>
-        </div>
 
-        <button onClick={handleCreate} disabled={!title.trim()} style={{
-          width: "100%", background: title.trim() ? T.grad1 : "#E2E8F0",
-          border: "none", borderRadius: 14, color: title.trim() ? "#fff" : T.textLight,
-          padding: "14px 0", fontSize: 15, fontWeight: 800, cursor: title.trim() ? "pointer" : "default",
-          boxShadow: title.trim() ? "0 8px 24px rgba(102,126,234,0.35)" : "none", marginTop: 4
-        }}>
-          Create Survey
-        </button>
-      </div>
-    </Modal>
-  );
-}
-
-// ─── DASHBOARD ──────────────────────────────────────────────────
-function Dashboard({ surveys }) {
-  const total = surveys.reduce((s, x) => s + x.responses, 0);
-  const active = surveys.filter(s => s.status === "active").length;
-
-  return (
-    <div>
-      {/* Welcome Banner */}
-      <div style={{
-        background: T.grad1, borderRadius: 22, padding: "28px 32px", marginBottom: 28,
-        boxShadow: "0 12px 40px rgba(102,126,234,0.35)", position: "relative", overflow: "hidden"
-      }}>
-        <div style={{ position: "absolute", right: -40, top: -40, width: 200, height: 200, borderRadius: "50%", background: "rgba(255,255,255,0.07)" }} />
-        <div style={{ position: "absolute", right: 60, bottom: -60, width: 150, height: 150, borderRadius: "50%", background: "rgba(255,255,255,0.05)" }} />
-        <div style={{ color: "rgba(255,255,255,0.75)", fontSize: 13, fontWeight: 600, marginBottom: 6 }}>Good morning 👋</div>
-        <div style={{ color: "#fff", fontSize: 26, fontWeight: 900, letterSpacing: "-0.5px", marginBottom: 6 }}>
-          Welcome to SurveyPro
-        </div>
-        <div style={{ color: "rgba(255,255,255,0.7)", fontSize: 14 }}>You have <b style={{ color: "#fff" }}>{active} active surveys</b> collecting responses right now.</div>
-      </div>
-
-      {/* Stats Grid */}
-      <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 14, marginBottom: 24 }}>
-        <StatCard label="Total Responses" value={total} sub="+12% from last week" gradient={T.grad1} icon="📊" />
-        <StatCard label="Active Surveys" value={active} sub={`${surveys.length} surveys total`} gradient={T.grad2} icon="📋" />
-        <StatCard label="Avg. Rating" value="4.2★" sub="Across all surveys" gradient={T.grad3} icon="⭐" />
-        <StatCard label="Completion Rate" value="78%" sub="+5% improvement" gradient={T.grad4} icon="✅" />
-      </div>
-
-      {/* Trend Chart */}
-      <div style={{ background: T.white, borderRadius: 20, padding: 22, boxShadow: T.shadowCard, border: "1px solid rgba(102,126,234,0.07)" }}>
-        <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 18 }}>
-          <div>
-            <div style={{ color: T.textDark, fontWeight: 800, fontSize: 16 }}>Response Trend</div>
-            <div style={{ color: T.textLight, fontSize: 12, marginTop: 2 }}>This week vs last week</div>
-          </div>
-          <div style={{
-            background: "linear-gradient(135deg, #EEF2FF, #F3E8FF)", borderRadius: 10,
-            padding: "6px 12px", color: T.purple, fontSize: 12, fontWeight: 700,
-            display: "flex", alignItems: "center", gap: 4
-          }}>
-            <ArrowUpRight size={13} /> +24%
+          {/* Footer */}
+          <div style={{ borderTop: "1px solid #E2E8F0", paddingTop: 18, display: "flex", justifyContent: "space-between" }}>
+            <div style={{ fontSize: 11, color: "#94A3B8" }}>SurveyPro Business • Confidential Report • {user.name}</div>
+            <div style={{ fontSize: 11, color: "#94A3B8" }}>Generated: {today} • github.com/adna2022</div>
           </div>
         </div>
-        <ResponsiveContainer width="100%" height={180}>
-          <AreaChart data={TREND}>
-            <defs>
-              <linearGradient id="g1" x1="0" y1="0" x2="0" y2="1">
-                <stop offset="0%" stopColor="#667EEA" stopOpacity={0.25} />
-                <stop offset="100%" stopColor="#667EEA" stopOpacity={0} />
-              </linearGradient>
-              <linearGradient id="g2" x1="0" y1="0" x2="0" y2="1">
-                <stop offset="0%" stopColor="#F5576C" stopOpacity={0.15} />
-                <stop offset="100%" stopColor="#F5576C" stopOpacity={0} />
-              </linearGradient>
-            </defs>
-            <CartesianGrid strokeDasharray="3 3" stroke="rgba(102,126,234,0.08)" vertical={false} />
-            <XAxis dataKey="day" tick={{ fill: T.textLight, fontSize: 12 }} axisLine={false} tickLine={false} />
-            <YAxis tick={{ fill: T.textLight, fontSize: 11 }} axisLine={false} tickLine={false} />
-            <Tooltip contentStyle={{ background: "#fff", border: "1px solid rgba(102,126,234,0.15)", borderRadius: 12, boxShadow: T.shadow }} />
-            <Area type="monotone" dataKey="responses" stroke={T.purple} strokeWidth={2.5} fill="url(#g1)" dot={{ fill: T.purple, r: 3, strokeWidth: 0 }} name="This week" />
-            <Area type="monotone" dataKey="prev" stroke="#F5576C" strokeWidth={2} fill="url(#g2)" strokeDasharray="5 3" dot={false} name="Last week" />
-          </AreaChart>
-        </ResponsiveContainer>
       </div>
     </div>
   );
 }
 
-// ─── ANALYTICS PAGE ─────────────────────────────────────────────
-function Analytics() {
+// ─── CUSTOM TOOLTIP ──────────────────────────────────────────────
+const CustomTooltip = ({ active, payload, label }) => {
+  if (!active || !payload?.length) return null;
   return (
-    <div>
-      <div style={{ marginBottom: 24 }}>
-        <div style={{ color: T.textDark, fontSize: 26, fontWeight: 900, letterSpacing: "-0.5px" }}>Analytics</div>
-        <div style={{ color: T.textLight, fontSize: 14, marginTop: 2 }}>Aggregated insights across all surveys</div>
+    <div style={{ background: "#1E1B4B", border: "1px solid #4338CA", borderRadius: 10, padding: "10px 14px", fontSize: 12, color: "#E0E7FF" }}>
+      <div style={{ fontWeight: 700, marginBottom: 4 }}>{label}</div>
+      {payload.map((p, i) => <div key={i} style={{ color: p.color }}>{p.name}: <b>{p.value}</b></div>)}
+    </div>
+  );
+};
+
+// ─── DASHBOARD ───────────────────────────────────────────────────
+function Dashboard({ user, onLogout }) {
+  const [showReport, setShowReport] = useState(false);
+  const [showUserMenu, setShowUserMenu] = useState(false);
+
+  return (
+    <div style={{ minHeight: "100vh", background: S.bg, fontFamily: "'Inter','Segoe UI',system-ui,sans-serif", color: S.text, padding: "28px 32px" }}>
+
+      {showReport && <ReportModal user={user} onClose={() => setShowReport(false)} />}
+
+      {/* HEADER */}
+      <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 28 }}>
+        <div style={{ display: "flex", alignItems: "center", gap: 10 }}>
+          <div style={{ width: 38, height: 38, borderRadius: 10, background: "linear-gradient(135deg,#6366F1,#8B5CF6)", display: "flex", alignItems: "center", justifyContent: "center", fontSize: 20 }}>📊</div>
+          <div>
+            <div style={{ fontSize: 20, fontWeight: 900, letterSpacing: "-0.5px" }}>SurveyPro</div>
+            <div style={{ color: S.muted, fontSize: 12 }}>Welcome back, {user.name} 👋</div>
+          </div>
+        </div>
+
+        <div style={{ display: "flex", gap: 10, alignItems: "center" }}>
+          {/* Report Button */}
+          <button onClick={() => setShowReport(true)} style={{
+            background: "linear-gradient(135deg,#10B981,#059669)",
+            border: "none", borderRadius: 10, color: "#fff",
+            padding: "9px 20px", cursor: "pointer", fontSize: 13, fontWeight: 700,
+            display: "flex", alignItems: "center", gap: 6,
+            boxShadow: "0 4px 16px rgba(16,185,129,0.35)"
+          }}>📄 Export Report</button>
+
+          {/* User Menu */}
+          <div style={{ position: "relative" }}>
+            <button onClick={() => setShowUserMenu(!showUserMenu)} style={{
+              background: "rgba(99,102,241,0.15)", border: "1px solid rgba(99,102,241,0.3)",
+              borderRadius: 10, color: S.text, padding: "8px 14px",
+              cursor: "pointer", fontSize: 13, fontWeight: 600,
+              display: "flex", alignItems: "center", gap: 8
+            }}>
+              <span style={{ fontSize: 18 }}>{user.avatar}</span>
+              <span>{user.username}</span>
+              <span style={{ fontSize: 10 }}>▼</span>
+            </button>
+
+            {showUserMenu && (
+              <div style={{
+                position: "absolute", right: 0, top: "calc(100% + 8px)",
+                background: S.card, border: `1px solid ${S.border}`,
+                borderRadius: 12, minWidth: 200, zIndex: 50,
+                boxShadow: "0 16px 40px rgba(0,0,0,0.4)", overflow: "hidden"
+              }}>
+                <div style={{ padding: "14px 16px", borderBottom: `1px solid ${S.border}` }}>
+                  <div style={{ fontSize: 14, fontWeight: 700 }}>{user.name}</div>
+                  <div style={{ color: S.muted, fontSize: 12, marginTop: 2 }}>{user.role}</div>
+                  <div style={{ color: "#A5B4FC", fontSize: 11, marginTop: 1 }}>@{user.username}</div>
+                </div>
+                <button onClick={() => { setShowUserMenu(false); setShowReport(true); }} style={{
+                  width: "100%", background: "none", border: "none", color: S.text,
+                  padding: "12px 16px", cursor: "pointer", fontSize: 13, textAlign: "left",
+                  display: "flex", alignItems: "center", gap: 8
+                }}>📄 Export Report</button>
+                <button onClick={onLogout} style={{
+                  width: "100%", background: "rgba(239,68,68,0.1)", border: "none",
+                  color: "#FCA5A5", padding: "12px 16px", cursor: "pointer",
+                  fontSize: 13, textAlign: "left", display: "flex", alignItems: "center", gap: 8,
+                  borderTop: `1px solid ${S.border}`
+                }}>🚪 Sign Out</button>
+              </div>
+            )}
+          </div>
+        </div>
       </div>
 
-      <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 16, marginBottom: 16 }}>
-        <div style={{ background: T.white, borderRadius: 20, padding: 22, boxShadow: T.shadowCard, border: "1px solid rgba(102,126,234,0.07)" }}>
-          <div style={{ color: T.textDark, fontWeight: 700, marginBottom: 14 }}>Rating Distribution</div>
+      {/* STAT CARDS */}
+      <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr 1fr 1fr", gap: 14, marginBottom: 24 }}>
+        {[
+          { label: "Total Responses", value: "182", sub: "+12% this week", icon: "📥", g: "linear-gradient(135deg,#6366F1,#4F46E5)" },
+          { label: "Active Surveys",  value: "2",   sub: "of 4 total",     icon: "📋", g: "linear-gradient(135deg,#EC4899,#DB2777)" },
+          { label: "Avg. Rating",     value: "4.2★", sub: "+5% this week", icon: "⭐", g: "linear-gradient(135deg,#F59E0B,#D97706)" },
+          { label: "Completion Rate", value: "78%",  sub: "+5% improvement", icon: "✅", g: "linear-gradient(135deg,#10B981,#059669)" },
+        ].map(k => (
+          <div key={k.label} style={{ background: k.g, borderRadius: 18, padding: "20px 22px", boxShadow: "0 8px 30px rgba(0,0,0,0.18)", position: "relative", overflow: "hidden" }}>
+            <div style={{ position: "absolute", right: -16, top: -16, width: 80, height: 80, borderRadius: "50%", background: "rgba(255,255,255,0.10)" }} />
+            <div style={{ fontSize: 26, marginBottom: 8 }}>{k.icon}</div>
+            <div style={{ color: "rgba(255,255,255,0.8)", fontSize: 11, fontWeight: 600, textTransform: "uppercase", letterSpacing: "0.8px" }}>{k.label}</div>
+            <div style={{ color: "#fff", fontSize: 30, fontWeight: 900, margin: "4px 0" }}>{k.value}</div>
+            <div style={{ color: "rgba(255,255,255,0.65)", fontSize: 12 }}>{k.sub}</div>
+          </div>
+        ))}
+      </div>
+
+      {/* CHARTS */}
+      <div style={{ display: "grid", gridTemplateColumns: "1.6fr 1fr", gap: 16, marginBottom: 16 }}>
+        <div style={{ background: S.card, borderRadius: 18, padding: 22, border: `1px solid ${S.border}` }}>
+          <div style={{ display: "flex", justifyContent: "space-between", marginBottom: 18 }}>
+            <div>
+              <div style={{ fontWeight: 700, fontSize: 15 }}>Response Trend</div>
+              <div style={{ color: S.muted, fontSize: 12, marginTop: 2 }}>This week vs last week</div>
+            </div>
+            <div style={{ background: "rgba(99,102,241,0.15)", borderRadius: 8, padding: "5px 12px", fontSize: 12, color: "#A5B4FC", fontWeight: 700 }}>▲ +24%</div>
+          </div>
           <ResponsiveContainer width="100%" height={200}>
-            <BarChart data={STAR_DATA} barSize={32}>
-              <CartesianGrid strokeDasharray="3 3" stroke="rgba(102,126,234,0.07)" vertical={false} />
-              <XAxis dataKey="rating" tick={{ fill: T.textLight, fontSize: 12 }} axisLine={false} tickLine={false} />
-              <YAxis tick={{ fill: T.textLight, fontSize: 11 }} axisLine={false} tickLine={false} />
-              <Tooltip contentStyle={{ background: "#fff", border: "1px solid rgba(102,126,234,0.15)", borderRadius: 12 }} />
-              <Bar dataKey="count" radius={[6, 6, 0, 0]}>
-                {STAR_DATA.map((d, i) => <Cell key={i} fill={d.fill} />)}
+            <AreaChart data={WEEKLY}>
+              <defs>
+                <linearGradient id="g1" x1="0" y1="0" x2="0" y2="1">
+                  <stop offset="0%" stopColor="#6366F1" stopOpacity={0.4} /><stop offset="100%" stopColor="#6366F1" stopOpacity={0} />
+                </linearGradient>
+                <linearGradient id="g2" x1="0" y1="0" x2="0" y2="1">
+                  <stop offset="0%" stopColor="#EC4899" stopOpacity={0.2} /><stop offset="100%" stopColor="#EC4899" stopOpacity={0} />
+                </linearGradient>
+              </defs>
+              <CartesianGrid strokeDasharray="3 3" stroke="rgba(99,102,241,0.1)" vertical={false} />
+              <XAxis dataKey="day" tick={{ fill: S.muted, fontSize: 11 }} axisLine={false} tickLine={false} />
+              <YAxis tick={{ fill: S.muted, fontSize: 10 }} axisLine={false} tickLine={false} />
+              <Tooltip content={<CustomTooltip />} />
+              <Legend wrapperStyle={{ fontSize: 11, color: S.muted, paddingTop: 8 }} />
+              <Area type="monotone" dataKey="responses" name="This week" stroke="#6366F1" strokeWidth={2.5} fill="url(#g1)" dot={{ fill: "#6366F1", r: 3, strokeWidth: 0 }} />
+              <Area type="monotone" dataKey="prev" name="Last week" stroke="#EC4899" strokeWidth={2} fill="url(#g2)" strokeDasharray="5 3" dot={false} />
+            </AreaChart>
+          </ResponsiveContainer>
+        </div>
+
+        <div style={{ background: S.card, borderRadius: 18, padding: 22, border: `1px solid ${S.border}` }}>
+          <div style={{ fontWeight: 700, fontSize: 15, marginBottom: 4 }}>Traffic Sources</div>
+          <div style={{ color: S.muted, fontSize: 12, marginBottom: 10 }}>Where respondents come from</div>
+          <div style={{ display: "flex", justifyContent: "center" }}>
+            <PieChart width={150} height={150}>
+              <Pie data={SOURCES} cx={70} cy={70} innerRadius={42} outerRadius={64} dataKey="value" paddingAngle={4}>
+                {SOURCES.map((d, i) => <Cell key={i} fill={d.color} />)}
+              </Pie>
+            </PieChart>
+          </div>
+          {SOURCES.map(d => (
+            <div key={d.name} style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 6 }}>
+              <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
+                <div style={{ width: 10, height: 10, borderRadius: 3, background: d.color }} />
+                <span style={{ color: S.muted, fontSize: 12 }}>{d.name}</span>
+              </div>
+              <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
+                <div style={{ width: 50, height: 4, background: "rgba(99,102,241,0.15)", borderRadius: 2, overflow: "hidden" }}>
+                  <div style={{ width: `${d.value}%`, height: "100%", background: d.color }} />
+                </div>
+                <span style={{ color: S.text, fontWeight: 700, fontSize: 12 }}>{d.value}%</span>
+              </div>
+            </div>
+          ))}
+        </div>
+      </div>
+
+      {/* BOTTOM */}
+      <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr 1fr", gap: 16 }}>
+        <div style={{ background: S.card, borderRadius: 18, padding: 22, border: `1px solid ${S.border}` }}>
+          <div style={{ fontWeight: 700, fontSize: 15, marginBottom: 4 }}>Rating Distribution</div>
+          <div style={{ color: S.muted, fontSize: 12, marginBottom: 14 }}>All surveys combined</div>
+          <ResponsiveContainer width="100%" height={160}>
+            <BarChart data={RATINGS} barSize={26}>
+              <CartesianGrid strokeDasharray="3 3" stroke="rgba(99,102,241,0.08)" vertical={false} />
+              <XAxis dataKey="label" tick={{ fill: S.muted, fontSize: 11 }} axisLine={false} tickLine={false} />
+              <YAxis tick={{ fill: S.muted, fontSize: 10 }} axisLine={false} tickLine={false} />
+              <Tooltip content={<CustomTooltip />} />
+              <Bar dataKey="count" radius={[5,5,0,0]}>
+                {RATINGS.map((d, i) => <Cell key={i} fill={d.fill} />)}
               </Bar>
             </BarChart>
           </ResponsiveContainer>
         </div>
 
-        <div style={{ background: T.white, borderRadius: 20, padding: 22, boxShadow: T.shadowCard, border: "1px solid rgba(102,126,234,0.07)" }}>
-          <div style={{ color: T.textDark, fontWeight: 700, marginBottom: 14 }}>Traffic Sources</div>
-          <PieChart width={200} height={160} style={{ margin: "0 auto" }}>
-            <Pie data={PIE_DATA} cx={95} cy={75} innerRadius={46} outerRadius={70} dataKey="value" paddingAngle={4}>
-              {PIE_DATA.map((d, i) => <Cell key={i} fill={d.color} />)}
-            </Pie>
-          </PieChart>
-          <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 6, marginTop: 8 }}>
-            {PIE_DATA.map(d => (
-              <div key={d.name} style={{ display: "flex", alignItems: "center", gap: 6 }}>
-                <div style={{ width: 8, height: 8, borderRadius: 2, background: d.color, flexShrink: 0 }} />
-                <span style={{ color: T.textMid, fontSize: 11 }}>{d.name} <b style={{ color: T.textDark }}>{d.value}%</b></span>
+        <div style={{ background: S.card, borderRadius: 18, padding: 22, border: `1px solid ${S.border}` }}>
+          <div style={{ fontWeight: 700, fontSize: 15, marginBottom: 14 }}>All Surveys</div>
+          {SURVEYS.map((sv, i) => (
+            <div key={i} style={{ background: "rgba(99,102,241,0.06)", borderRadius: 10, padding: "10px 12px", border: "1px solid rgba(99,102,241,0.1)", marginBottom: 8 }}>
+              <div style={{ display: "flex", justifyContent: "space-between", marginBottom: 4 }}>
+                <span style={{ fontSize: 12, fontWeight: 700, color: S.text }}>{sv.title}</span>
+                <span style={{ fontSize: 9, fontWeight: 700, padding: "2px 7px", borderRadius: 10, background: sv.status === "live" ? "rgba(16,185,129,0.15)" : "rgba(245,158,11,0.15)", color: sv.status === "live" ? "#34D399" : "#FCD34D", border: `1px solid ${sv.status === "live" ? "rgba(16,185,129,0.3)" : "rgba(245,158,11,0.3)"}` }}>
+                  {sv.status === "live" ? "● LIVE" : "◌ DRAFT"}
+                </span>
               </div>
-            ))}
-          </div>
+              <div style={{ display: "flex", gap: 12 }}>
+                <span style={{ color: S.muted, fontSize: 10 }}>{sv.responses} responses</span>
+                <span style={{ color: S.muted, fontSize: 10 }}>{sv.questions} questions</span>
+                {sv.avg > 0 && <span style={{ color: "#FBBF24", fontSize: 10 }}>★ {sv.avg}</span>}
+              </div>
+            </div>
+          ))}
+        </div>
+
+        <div style={{ background: S.card, borderRadius: 18, padding: 22, border: `1px solid ${S.border}` }}>
+          <div style={{ fontWeight: 700, fontSize: 15, marginBottom: 14 }}>Recent Activity</div>
+          {ACTIVITY.map((a, i) => (
+            <div key={i} style={{ display: "flex", gap: 12, paddingBottom: 12, borderLeft: i < ACTIVITY.length - 1 ? "2px solid rgba(99,102,241,0.2)" : "2px solid transparent", marginLeft: 8, paddingLeft: 14, position: "relative" }}>
+              <div style={{ position: "absolute", left: -7, top: 0, width: 13, height: 13, borderRadius: "50%", background: a.type === "response" ? "#6366F1" : a.type === "milestone" ? "#F59E0B" : "#10B981", border: `2px solid ${S.card}` }} />
+              <div>
+                <div style={{ color: S.text, fontSize: 11, fontWeight: 600, lineHeight: 1.4 }}>{a.action}</div>
+                <div style={{ color: S.muted, fontSize: 10, marginTop: 2 }}>{a.time}</div>
+              </div>
+            </div>
+          ))}
         </div>
       </div>
 
-      <div style={{ background: T.white, borderRadius: 20, padding: 22, boxShadow: T.shadowCard, border: "1px solid rgba(102,126,234,0.07)" }}>
-        <div style={{ color: T.textDark, fontWeight: 700, marginBottom: 14 }}>7-Day Response Volume</div>
-        <ResponsiveContainer width="100%" height={200}>
-          <BarChart data={TREND} barSize={40}>
-            <defs>
-              <linearGradient id="barGrad" x1="0" y1="0" x2="0" y2="1">
-                <stop offset="0%" stopColor="#667EEA" />
-                <stop offset="100%" stopColor="#764BA2" />
-              </linearGradient>
-            </defs>
-            <CartesianGrid strokeDasharray="3 3" stroke="rgba(102,126,234,0.07)" vertical={false} />
-            <XAxis dataKey="day" tick={{ fill: T.textLight, fontSize: 12 }} axisLine={false} tickLine={false} />
-            <YAxis tick={{ fill: T.textLight, fontSize: 11 }} axisLine={false} tickLine={false} />
-            <Tooltip contentStyle={{ background: "#fff", border: "1px solid rgba(102,126,234,0.15)", borderRadius: 12 }} />
-            <Bar dataKey="responses" fill="url(#barGrad)" radius={[6, 6, 0, 0]} />
-          </BarChart>
-        </ResponsiveContainer>
+      <div style={{ marginTop: 24, textAlign: "center", color: S.muted, fontSize: 11 }}>
+        SurveyPro Business • {user.name} (@{user.username}) • 2026
       </div>
     </div>
   );
@@ -657,184 +519,7 @@ function Analytics() {
 
 // ─── MAIN APP ────────────────────────────────────────────────────
 export default function App() {
-  const [page, setPage] = useState("home");
-  const [surveys, setSurveys] = useState(INITIAL_SURVEYS);
-  const [takingSurvey, setTakingSurvey] = useState(null);
-  const [viewingResults, setViewingResults] = useState(null);
-  const [creating, setCreating] = useState(false);
-
-  const navItems = [
-    { id: "home", icon: <Home size={17} />, label: "Dashboard" },
-    { id: "surveys", icon: <ClipboardList size={17} />, label: "Surveys" },
-    { id: "analytics", icon: <BarChart2 size={17} />, label: "Analytics" },
-    { id: "settings", icon: <Settings size={17} />, label: "Settings" },
-  ];
-
-  return (
-    <div style={{ background: T.pageBg, minHeight: "100vh", display: "flex", fontFamily: "'Inter', 'Segoe UI', system-ui, sans-serif" }}>
-
-      {/* ── SIDEBAR ── */}
-      <div style={{
-        width: 230, background: T.gradSide, display: "flex", flexDirection: "column",
-        padding: "0 0 24px", flexShrink: 0, minHeight: "100vh",
-        boxShadow: "4px 0 24px rgba(0,0,0,0.12)"
-      }}>
-        {/* Logo */}
-        <div style={{ padding: "28px 22px 24px", borderBottom: "1px solid rgba(255,255,255,0.07)" }}>
-          <div style={{ display: "flex", alignItems: "center", gap: 12 }}>
-            <div style={{
-              width: 40, height: 40, borderRadius: 12,
-              background: T.grad1, display: "flex", alignItems: "center", justifyContent: "center",
-              fontSize: 20, boxShadow: "0 4px 16px rgba(102,126,234,0.4)"
-            }}>📝</div>
-            <div>
-              <div style={{ color: "#fff", fontWeight: 900, fontSize: 16, letterSpacing: "-0.3px" }}>SurveyPro</div>
-              <div style={{ color: "rgba(255,255,255,0.4)", fontSize: 10, fontWeight: 600, textTransform: "uppercase", letterSpacing: "0.5px" }}>Business</div>
-            </div>
-          </div>
-        </div>
-
-        {/* Nav */}
-        <nav style={{ padding: "18px 14px", flex: 1 }}>
-          <div style={{ color: "rgba(255,255,255,0.3)", fontSize: 10, fontWeight: 700, textTransform: "uppercase", letterSpacing: "1px", paddingLeft: 8, marginBottom: 10 }}>Menu</div>
-          {navItems.map(item => {
-            const active = page === item.id;
-            return (
-              <button key={item.id} onClick={() => setPage(item.id)} style={{
-                width: "100%", display: "flex", alignItems: "center", gap: 10,
-                padding: "11px 14px", borderRadius: 12, border: "none", cursor: "pointer",
-                background: active ? "rgba(102,126,234,0.25)" : "transparent",
-                color: active ? "#fff" : "rgba(255,255,255,0.45)",
-                fontWeight: active ? 700 : 500, fontSize: 14, marginBottom: 4,
-                transition: "all 0.15s", textAlign: "left",
-                boxShadow: active ? "inset 0 0 0 1px rgba(102,126,234,0.5)" : "none"
-              }}>
-                <span style={{ opacity: active ? 1 : 0.7 }}>{item.icon}</span>
-                {item.label}
-                {active && <ChevronRight size={13} style={{ marginLeft: "auto", opacity: 0.7 }} />}
-              </button>
-            );
-          })}
-        </nav>
-
-        {/* Plan Badge */}
-        <div style={{ padding: "0 14px" }}>
-          <div style={{
-            background: "rgba(255,255,255,0.06)", border: "1px solid rgba(255,255,255,0.1)",
-            borderRadius: 14, padding: "14px 16px"
-          }}>
-            <div style={{ display: "flex", alignItems: "center", gap: 6, marginBottom: 6 }}>
-              <Zap size={12} color="#F6AD55" fill="#F6AD55" />
-              <span style={{ color: "#F6AD55", fontSize: 11, fontWeight: 800 }}>Free Plan</span>
-            </div>
-            <div style={{ color: "rgba(255,255,255,0.4)", fontSize: 11, marginBottom: 8 }}>3 of 5 surveys used</div>
-            <div style={{ height: 4, background: "rgba(255,255,255,0.1)", borderRadius: 2, overflow: "hidden" }}>
-              <div style={{ width: "60%", height: "100%", background: "linear-gradient(90deg, #F6AD55, #F093FB)", borderRadius: 2 }} />
-            </div>
-          </div>
-        </div>
-      </div>
-
-      {/* ── MAIN ── */}
-      <div style={{ flex: 1, display: "flex", flexDirection: "column" }}>
-        {/* Top Bar */}
-        <div style={{
-          background: T.white, borderBottom: "1px solid rgba(102,126,234,0.08)",
-          padding: "14px 28px", display: "flex", alignItems: "center", justifyContent: "space-between",
-          boxShadow: "0 2px 12px rgba(0,0,0,0.04)"
-        }}>
-          <div style={{
-            display: "flex", alignItems: "center", gap: 10,
-            background: "#F8FAFF", border: "1.5px solid rgba(102,126,234,0.12)", borderRadius: 12,
-            padding: "9px 16px", flex: 1, maxWidth: 340
-          }}>
-            <Search size={15} color={T.textLight} />
-            <input placeholder="Search surveys..." style={{ border: "none", background: "transparent", outline: "none", fontSize: 14, color: T.textDark, fontFamily: "inherit", flex: 1 }} />
-          </div>
-          <div style={{ display: "flex", alignItems: "center", gap: 12 }}>
-            <button style={{
-              background: "#F8FAFF", border: "1.5px solid rgba(102,126,234,0.12)", borderRadius: 11,
-              width: 38, height: 38, cursor: "pointer", display: "flex", alignItems: "center", justifyContent: "center"
-            }}>
-              <Bell size={16} color={T.textMid} />
-            </button>
-            <div style={{
-              width: 38, height: 38, borderRadius: 11, background: T.grad1,
-              display: "flex", alignItems: "center", justifyContent: "center", cursor: "pointer"
-            }}>
-              <User size={16} color="#fff" />
-            </div>
-          </div>
-        </div>
-
-        {/* Page Content */}
-        <div style={{ flex: 1, padding: 28, overflowY: "auto" }}>
-          {page === "home" && <Dashboard surveys={surveys} />}
-
-          {page === "surveys" && (
-            <div>
-              <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-end", marginBottom: 24 }}>
-                <div>
-                  <div style={{ color: T.textDark, fontSize: 26, fontWeight: 900, letterSpacing: "-0.5px" }}>Surveys</div>
-                  <div style={{ color: T.textLight, fontSize: 14, marginTop: 2 }}>{surveys.length} surveys · {surveys.filter(s => s.status === "active").length} active</div>
-                </div>
-                <button onClick={() => setCreating(true)} style={{
-                  background: T.grad1, border: "none", borderRadius: 14, color: "#fff",
-                  padding: "12px 20px", fontSize: 14, fontWeight: 800, cursor: "pointer",
-                  display: "flex", alignItems: "center", gap: 8,
-                  boxShadow: "0 6px 20px rgba(102,126,234,0.4)"
-                }}>
-                  <Plus size={16} /> New Survey
-                </button>
-              </div>
-              <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fill, minmax(300px, 1fr))", gap: 18 }}>
-                {surveys.map(s => (
-                  <SurveyCard key={s.id} survey={s} onView={setTakingSurvey} onAnalyze={setViewingResults} />
-                ))}
-              </div>
-            </div>
-          )}
-
-          {page === "analytics" && <Analytics />}
-
-          {page === "settings" && (
-            <div>
-              <div style={{ color: T.textDark, fontSize: 26, fontWeight: 900, letterSpacing: "-0.5px", marginBottom: 4 }}>Settings</div>
-              <div style={{ color: T.textLight, fontSize: 14, marginBottom: 24 }}>Manage your account preferences</div>
-              {[
-                { label: "Business Name", val: "Acme Corp", icon: "🏢" },
-                { label: "Contact Email", val: "admin@acmecorp.com", icon: "📧" },
-                { label: "Survey Theme", val: "Purple Gradient", icon: "🎨" },
-                { label: "Notifications", val: "Email & Push", icon: "🔔" },
-              ].map(item => (
-                <div key={item.label} style={{
-                  background: T.white, border: "1px solid rgba(102,126,234,0.08)", borderRadius: 16,
-                  padding: "16px 20px", marginBottom: 10,
-                  display: "flex", justifyContent: "space-between", alignItems: "center",
-                  boxShadow: T.shadowCard
-                }}>
-                  <div style={{ display: "flex", alignItems: "center", gap: 12 }}>
-                    <div style={{ fontSize: 22 }}>{item.icon}</div>
-                    <div>
-                      <div style={{ color: T.textLight, fontSize: 12, fontWeight: 600 }}>{item.label}</div>
-                      <div style={{ color: T.textDark, fontWeight: 700, marginTop: 2 }}>{item.val}</div>
-                    </div>
-                  </div>
-                  <button style={{
-                    background: "#F8FAFF", border: "1.5px solid rgba(102,126,234,0.15)", borderRadius: 10,
-                    color: T.purple, padding: "7px 16px", cursor: "pointer", fontSize: 13, fontWeight: 700
-                  }}>Edit</button>
-                </div>
-              ))}
-            </div>
-          )}
-        </div>
-      </div>
-
-      {/* ── MODALS ── */}
-      {creating && <CreateSurveyModal onClose={() => setCreating(false)} onCreate={d => setSurveys(s => [...s, { ...d, id: Date.now() }])} />}
-      {takingSurvey && <TakeSurveyModal survey={takingSurvey} onClose={() => setTakingSurvey(null)} onSubmit={() => { setSurveys(s => s.map(x => x.id === takingSurvey.id ? { ...x, responses: x.responses + 1 } : x)); setTakingSurvey(null); }} />}
-      {viewingResults && <ResultsModal survey={viewingResults} onClose={() => setViewingResults(null)} />}
-    </div>
-  );
+  const [user, setUser] = useState(null);
+  if (!user) return <LoginPage onLogin={setUser} />;
+  return <Dashboard user={user} onLogout={() => setUser(null)} />;
 }
